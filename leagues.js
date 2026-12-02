@@ -1,6 +1,7 @@
 // ============================================================================
 // CONFIGURACIÓN / DATOS DE LIGAS
 // v13: Completados los 18 equipos reales de la 2. Bundesliga (BL2).
+// v14: Limpieza de CORNER_HOME_BIAS_LEAGUE (tenía una liga que ya no existe).
 // ============================================================================
 
 export const LIGAS = {
@@ -141,7 +142,8 @@ export const PLATT_PARAMS = {
 };
 
 export const CORNER_HOME_BIAS = 1.12;
-export const CORNER_HOME_BIAS_LEAGUE = { BSA: 1.66 };
+// Overrides de sesgo local de córners por liga (ninguna liga activa lo necesita hoy).
+export const CORNER_HOME_BIAS_LEAGUE = {};
 
 export const BZZOIRO_COUNTRY = {
   MLS: 'USA',
