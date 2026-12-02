@@ -1,7 +1,11 @@
 // backtest.js
 // v7: Agrega mercados de Goles por Equipo al análisis y al CSV.
+// v8: Respeta usaCalibracion() — antes el backtest SIEMPRE calibraba, aunque la
+//     liga tuviera la calibración desactivada en producción (app.js). Para las
+//     ligas con CALIBRACION_POR_LIGA=false esto hacía que backtest.html mostrara
+//     el rendimiento de un modelo distinto al que corre en vivo.
 
-import { LIGAS, HOME_ADVANTAGE, DIXON_COLES_RHO, SHRINK_ALPHA, getUmbrales, getFiltroEV } from './leagues.js';
+import { LIGAS, HOME_ADVANTAGE, DIXON_COLES_RHO, SHRINK_ALPHA, getUmbrales, getFiltroEV, usaCalibracion } from './leagues.js';
 import { generarPicks, hitPick, ODDS_CAMPO } from './picks.js';
 import { simulateMatch, getStaticRating } from './model.js';
 import { ratingsWalkForward } from './ratings.js';
@@ -169,6 +173,10 @@ class PicksStats {
 async function calibrarLiga(leagueKey, partidos) {
   partidos = [...partidos].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
   const tasasFull = calcularTasasBase(partidos);
+  if (!usaCalibracion(leagueKey)) {
+    log('🔇 ' + leagueKey + ': calibración desactivada en leagues.js (CALIBRACION_POR_LIGA). El backtest corre con HOME_ADVANTAGE/rho/goles BASE de la liga, igual que la app en vivo.');
+    return { calibracion: null, tasas: tasasFull, historial: [], leagueKey, calibracionDesactivada: true };
+  }
   if (tasasFull.n < CAL_MIN_PARTIDOS) {
     log('⚠️ Solo ' + tasasFull.n + ' partidos — se omite la calibración.');
     return { calibracion: null, tasas: tasasFull, historial: [], leagueKey };
@@ -191,6 +199,10 @@ function renderCalibracion(resultado) {
   const leagueKey = resultado.leagueKey;
 
   calibrationSection.style.display = 'block';
+  if (resultado.calibracionDesactivada) {
+    calibrationContent.innerHTML = '<p style="color:var(--chalk-dim)">🔇 Calibración desactivada para <strong>' + leagueKey + '</strong> en <code>leagues.js</code> (<code>CALIBRACION_POR_LIGA</code>). El backtest de abajo corre con HOME_ADVANTAGE/rho/goles base de la liga — el mismo comportamiento que tiene la app en vivo. Si querés auditar si conviene calibrar esta liga, usá Walk-forward (ese sí compara calibrado vs. base sin mirar el flag).</p>';
+    return;
+  }
   if (!calibracion) {
     calibrationContent.innerHTML = '<p style="color:var(--chalk-dim)">Liga con ' + (tasas && tasas.n ? tasas.n : 0) + ' partidos — no se calibró (mínimo ' + CAL_MIN_PARTIDOS + ').</p>';
     return;
