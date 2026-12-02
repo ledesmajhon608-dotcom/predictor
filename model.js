@@ -1,5 +1,7 @@
 // model.js
-// v4: Agrega goles por equipo (Home/Away Team Total Goals).
+// v5: Quita cornerProbs.porEquipo (córners por equipo) — se calculaba en cada
+//     simulación pero ningún archivo del proyecto lo leía. totalCorners sigue
+//     igual, solo se sacó el desglose local/visitante que no se usaba.
 
 import {
   LIGAS, TEAM_STRENGTH_DB, HOME_ADVANTAGE, CORNER_HOME_BIAS, CORNER_HOME_BIAS_LEAGUE,
@@ -167,18 +169,6 @@ export async function simulateMatch(leagueKey, homeTeam, awayTeam, {
       over8: pc(stats.negBinOver(totalCorners, 8.5, r)),
       over9: pc(stats.negBinOver(totalCorners, 9.5, r)),
       over10: pc(stats.negBinOver(totalCorners, 10.5, r)),
-      porEquipo: {
-        local: {
-          esperado: lCornerHome,
-          over3: pc(stats.negBinOver(lCornerHome, 3.5, r)),
-          over4: pc(stats.negBinOver(lCornerHome, 4.5, r)),
-        },
-        visitante: {
-          esperado: lCornerAway,
-          over3: pc(stats.negBinOver(lCornerAway, 3.5, r)),
-          over4: pc(stats.negBinOver(lCornerAway, 4.5, r)),
-        }
-      }
     };
   }
 
