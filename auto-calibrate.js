@@ -1,7 +1,10 @@
 // auto-calibrate.js
 // v3: pasa estabilidad y cornerRatings.
+// v4: construirParamsExport() y getReporte() ahora respetan usaCalibracion() y
+//     descartan ligas que ya no existen en LIGAS — antes "Descargar params.json"
+//     podía re-colar para siempre calibraciones de ligas desactivadas o borradas.
 
-import { LIGAS, MODEL_VERSION } from './leagues.js';
+import { LIGAS, MODEL_VERSION, usaCalibracion } from './leagues.js';
 import { calibrarLigaMLE, sanearParams } from './calibrate.js';
 
 const STORAGE_PREFIX = 'autocal_';
@@ -159,8 +162,14 @@ export const AutoCalibrate = {
   async construirParamsExport() {
     const repo = await this.cargarParamsJSON();
     const params = {};
-    for (const [k, v] of Object.entries(repo || {})) params[k] = v;
+    // Solo se conservan ligas que existen hoy en LIGAS y que tienen la
+    // calibración activa — evita arrastrar para siempre calibraciones de ligas
+    // ya eliminadas o con CALIBRACION_POR_LIGA=false (esas no las usa la app).
+    for (const [k, v] of Object.entries(repo || {})) {
+      if (LIGAS[k] && usaCalibracion(k)) params[k] = v;
+    }
     for (const key of Object.keys(LIGAS)) {
+      if (!usaCalibracion(key)) continue;
       const estado = this.getEstado(key);
       if (!estado.params) continue;
       const tsLocal = Date.parse(estado.ultima) || 0;
@@ -200,6 +209,7 @@ export const AutoCalibrate = {
   getReporte() {
     const reporte = {};
     for (const key of Object.keys(LIGAS)) {
+      if (!usaCalibracion(key)) continue;
       const estado = this.getEstado(key);
       if (estado.params) {
         reporte[key] = {
