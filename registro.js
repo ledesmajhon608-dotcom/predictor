@@ -138,6 +138,18 @@ export function probCombinada(e) {
   return (e.picks || []).length ? +(p * 100).toFixed(1) : null;
 }
 
+export function hitCombinada(e) {
+  const r = e.resultado;
+  if (!r) return null;
+  const picks = e.picks || [];
+  if (!picks.length) return null;
+  for (const k of picks) {
+    const m = MERCADO_POR_KEY[k];
+    if (!m || !m.hit(r)) return false;
+  }
+  return true;
+}
+
 export function guardarCuotas(id, mapa) {
   const arr = leerRegistro();
   const e = arr.find(x => x.id === id);
@@ -799,6 +811,22 @@ if (typeof document !== 'undefined' && document.getElementById('reg-pendientes')
       const r = e.resultado;
       const partido = `${e.local} vs ${e.visitante}`;
       const fecha = (e.creado || '').slice(0, 10);
+      const picks = e.picks || [];
+      if (picks.length >= 2) {
+        // Combinada: una sola cuota de ticket (e.cuotas.combinada), no por mercado individual.
+        // Antes esto se perdía por completo porque MERCADOS no tiene la key 'combinada'.
+        const cuota = e.cuotas['combinada'];
+        if (Number.isFinite(cuota)) {
+          const prob = probCombinada(e);
+          if (Number.isFinite(prob)) {
+            const hit = hitCombinada(e);
+            const ev = (prob / 100) * cuota;
+            const label = 'Combinada: ' + picks.map(k => (MERCADO_POR_KEY[k]?.label || k)).join(' + ');
+            lineas.push([fecha, e.liga, partido, label, fnum(prob, 1), fnum(cuota), fnum(ev), fnum(e.apuesta?.cuota), hit == null ? '' : (hit ? 1 : 0), fnum(hit == null ? null : (hit ? cuota - 1 : -1)), fnum(e.cierre?.['combinada']), fnum(clvPct(cuota, e.cierre?.['combinada']))].map(escap).join(';'));
+          }
+        }
+        continue;
+      }
       for (const m of MERCADOS) {
         const cuota = e.cuotas[m.key];
         if (!Number.isFinite(cuota)) continue;
