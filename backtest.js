@@ -555,13 +555,13 @@ function renderResults(summaries, mercadoResumen, modeloVsMercadoResumen, global
 function exportarComparacionCSV(filas) {
   if (!filas.length) { alert('No hay partidos para exportar.'); return; }
   const headers = [
-    'liga_key','fecha','local','visitante','APP_local','APP_empate','APP_visitante','APP_over15','APP_over25','APP_over35','APP_btts',
+    'liga_key','fecha','local','visitante','APP_local','APP_empate','APP_visitante','APP_1X','APP_X2','APP_over15','APP_over25','APP_over35','APP_btts',
     'APP_homeOver05','APP_homeOver15','APP_awayOver05','APP_awayOver15',
     'APP_corners_over75','APP_corners_over85','APP_corners_over95',
-    'REAL_goles_local','REAL_goles_visitante','REAL_total_goles','REAL_resultado',
+    'REAL_goles_local','REAL_goles_visitante','REAL_total_goles','REAL_resultado','REAL_1X','REAL_X2',
     'REAL_over15','REAL_over25','REAL_over35','REAL_btts',
     'REAL_corners_local','REAL_corners_visitante','REAL_corners_total',
-    'CASA_odds_local','CASA_odds_empate','CASA_odds_visitante','CASA_fair_local','CASA_fair_empate','CASA_fair_visitante',
+    'CASA_odds_local','CASA_odds_empate','CASA_odds_visitante','CASA_fair_local','CASA_fair_empate','CASA_fair_visitante','CASA_fair_1X','CASA_fair_X2',
     'CASA_odds_over15','CASA_odds_under15','CASA_fair_over15',
     'CASA_odds_over25','CASA_odds_under25','CASA_fair_over25',
     'CASA_odds_over35','CASA_odds_under35','CASA_fair_over35',
@@ -580,13 +580,18 @@ function exportarComparacionCSV(filas) {
     const fairO25 = devigar2(f.casa.odds_over25, f.casa.odds_under25);
     const fairO35 = devigar2(f.casa.odds_over35, f.casa.odds_under35);
     const fairBttsSi = devigar2(f.casa.odds_btts_si, f.casa.odds_btts_no);
+    const fair1X = (fairL != null && fairE != null) ? fairL + fairE : null;
+    const fairX2 = (fairE != null && fairV != null) ? fairE + fairV : null;
+    const real1X = (f.real.resultado === 'local' || f.real.resultado === 'empate') ? 1 : 0;
+    const realX2 = (f.real.resultado === 'empate' || f.real.resultado === 'visitante') ? 1 : 0;
     const fila = [
       leagueKeyCsv, f.fecha, f.local, f.visitante,
       num(f.app.local), num(f.app.empate), num(f.app.visitante),
+      num(f.app.local + f.app.empate), num(f.app.empate + f.app.visitante),
       num(f.app.over15), num(f.app.over25), num(f.app.over35), num(f.app.btts),
       num(f.app.homeOver05), num(f.app.homeOver15), num(f.app.awayOver05), num(f.app.awayOver15),
       num(f.app.corners_over75), num(f.app.corners_over85), num(f.app.corners_over95),
-      f.real.goles_local, f.real.goles_visitante, f.real.total_goles, f.real.resultado,
+      f.real.goles_local, f.real.goles_visitante, f.real.total_goles, f.real.resultado, real1X, realX2,
       f.real.over15, f.real.over25, f.real.over35, f.real.btts,
       (f.real.corners_local != null ? f.real.corners_local : ''),
       (f.real.corners_visitante != null ? f.real.corners_visitante : ''),
@@ -594,7 +599,7 @@ function exportarComparacionCSV(filas) {
       (f.casa.odds_local != null ? f.casa.odds_local : ''),
       (f.casa.odds_empate != null ? f.casa.odds_empate : ''),
       (f.casa.odds_visitante != null ? f.casa.odds_visitante : ''),
-      num(fairL), num(fairE), num(fairV),
+      num(fairL), num(fairE), num(fairV), num(fair1X), num(fairX2),
       (f.casa.odds_over15 != null ? f.casa.odds_over15 : ''),
       (f.casa.odds_under15 != null ? f.casa.odds_under15 : ''),
       num(fairO15),
